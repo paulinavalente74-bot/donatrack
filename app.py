@@ -56,7 +56,7 @@ def campana():
     codigo = "DT-" + "".join(random.choices(string.digits, k=4))
     ejecutar("INSERT INTO campanas (codigo,organizador,organizacion,nombre,descripcion,beneficiarios,meta,fecha_inicio,fecha_fin) VALUES (?,?,?,?,?,?,?,?,?)",
         [codigo, request.form.get("organizador"), request.form["organizacion"], request.form["nombre"], request.form["descripcion"], request.form["beneficiarios"], float(request.form["meta"]), request.form["fecha_inicio"], request.form["fecha_fin"]])
-    return redirect("/")
+    return redirect(f"/?rol=organizador&codigo={codigo}")
 
 @app.route("/donar", methods=["POST"])
 def donar():
@@ -66,12 +66,12 @@ def donar():
         return "La campaña no existe. <a href='/'>Volver</a>"
     ejecutar("INSERT INTO donaciones (codigo_campana,donante,tipo,descripcion,cantidad,fecha,estado) VALUES (?,?,?,?,?,?,?)",
         [codigo, request.form.get("donante") or "Anónimo", request.form["tipo"], request.form["descripcion"], float(request.form["cantidad"]), request.form["fecha"], "recibido"])
-    return redirect("/")
+    return redirect("/?rol=donante&mensaje=Donacion registrada correctamente")
 
 @app.route("/estado/<int:id>", methods=["POST"])
 def estado(id):
     ejecutar("UPDATE donaciones SET estado=? WHERE id=?", [request.form["estado"], id])
-    return redirect("/")
+    return redirect("/?rol=organizador")
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
